@@ -16,7 +16,15 @@ let activeTopic = null;
 let studied = new Set();
 
 try {
-  studied = new Set(JSON.parse(localStorage.getItem(key) || '[]'));
+  const saved = localStorage.getItem(key);
+  studied = new Set(JSON.parse(saved || '[]'));
+  if (!localStorage.getItem(key + '-merged') && config.progressSources) {
+    for (const source of config.progressSources) {
+      for (const id of JSON.parse(localStorage.getItem(source.key) || '[]')) studied.add(id + source.offset);
+    }
+    localStorage.setItem(key, JSON.stringify([...studied]));
+    localStorage.setItem(key + '-merged', '1');
+  }
 } catch {
   // The atlas remains usable when browser storage is unavailable.
 }
@@ -52,10 +60,10 @@ function renderScheme() {
     `<button data-group="${id}" style="--tone:${tone}" aria-pressed="${selectedGroup === id}" class="${selectedGroup === id ? 'active' : ''}">${label}</button>`
   ).join('');
   const visible = topics.filter(topic => !selectedGroup || topic[1] === selectedGroup);
-  const points = visible.filter(topic => topic[4] != null).map(([id, group, , title, x, y]) => {
+  const points = visible.filter(topic => topic[4] != null).map(([id, group, , title, x, y, , , marker = id]) => {
     const left = 100 * x / config.schemeSize[0];
     const top = 100 * y / config.schemeSize[1];
-    return `<button class="hot ${studied.has(id) ? 'done' : ''}" data-topic="${id}" title="${title}" aria-label="${id}. ${title}" style="left:${left}%;top:${top}%;--tone:${groups[group][1]}">${id}</button>`;
+    return `<button class="hot ${studied.has(id) ? 'done' : ''}" data-topic="${id}" title="${title}" aria-label="${marker}. ${title}" style="left:${left}%;top:${top}%;--tone:${groups[group][1]}">${marker}</button>`;
   }).join('');
   const scheme = config.scheme
     ? `<div class="scroll"><div class="scheme"><img src="${asset(config.scheme)}" alt="${config.schemeAlt}"><span>${points}</span></div></div>`
