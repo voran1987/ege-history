@@ -1,0 +1,78 @@
+:root {
+  --paper: #f6f4ed;
+  --ink: #20272c;
+  --muted: #555f61;
+  --line: #d5d2c8;
+  --blue: #34586d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+header, main, footer { max-width: 1500px; margin: auto; padding: 18px max(16px, 3vw); }
+header { padding-bottom: 4px; }
+footer { border-top: 1px solid var(--line); }
+h1, h2, h3 { font-family: Georgia, serif; line-height: 1.2; }
+h1 { font-size: clamp(29px, 4vw, 46px); margin: 8px 0; }
+h2 { font-size: 27px; margin: 12px 0; }
+h3 { font-size: 20px; margin: 12px 0; }
+a { color: var(--blue); }
+button, input, textarea { font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); padding: 8px 12px; }
+button, summary { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+button.active, button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+nav, .links, .legend, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0; }
+.muted, figcaption { color: var(--muted); font-size: .9rem; }
+.scroll { overflow: auto; border: 1px solid var(--line); }
+.scheme { position: relative; min-width: 1000px; }
+.scheme img, figure img { display: block; width: 100%; }
+.hot { position: absolute; transform: translate(-50%,-50%); padding: 0; min-width: 25px; aspect-ratio: 1; border: 2px solid var(--tone); border-radius: 50%; color: #182b36; background: #fff; font-size: .75rem; font-weight: 700; }
+.hot:hover, .hot.done, .hot.active { color: white; background: var(--tone); }
+.legend button, .topic-list button { border-left: 4px solid var(--tone, var(--blue)); }
+.topic-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px; }
+.topic-list button { text-align: left; }
+.topic-list small { display: block; }
+.chapter, .figure-grid figure { border-top: 1px solid var(--line); padding: 12px 0; }
+.chapter .topic-list { margin-bottom: 12px; }
+dialog { width: min(850px, 95vw); max-height: 92vh; padding: 22px; background: var(--paper); color: var(--ink); border: 0; border-top: 5px solid var(--blue); }
+dialog::backdrop { background: #17252baa; }
+.close { float: right; margin: 0 0 8px 10px; }
+#viewer { width: min(1280px, 97vw); }
+#image-detail img { max-width: 100%; height: auto; }
+#image-detail { clear: both; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th { background: #e9e7df; }
+tr td:first-child { width: 33%; }
+.text-link { background: transparent; padding: 0; border: 0; color: var(--blue); text-decoration: underline; text-align: left; }
+.figure-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 22px; }
+figure { margin: 10px 0; }
+figure button { width: 100%; padding: 0; }
+figure img { height: min(330px, 58vw); object-fit: contain; }
+figcaption { margin-top: 6px; }
+.question, #practice-title { max-width: 180mm; margin-inline: auto; }
+.question { border-top: 1px solid var(--line); padding: 14px 0; }
+.question figure { max-width: 130mm; }
+.question figure img { height: auto; max-height: 300px; }
+.matching { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(8px, 3vw, 24px); }
+.matching h3 { font: 700 1rem system-ui; }
+ol { padding-left: 25px; }
+.lettered { list-style: none; padding-left: 0; }
+.matching li { margin-bottom: 5px; overflow-wrap: anywhere; }
+.question label { display: block; }
+.question input, .question textarea { display: block; width: 100%; }
+.question textarea { min-height: 96px; resize: vertical; }
+.result:not(:empty) { padding: 10px; background: white; border-left: 4px solid var(--blue); }
+@media (max-width: 550px) {
+  th, td { padding: 6px; }
+  .matching { font-size: .9rem; }
+}
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: white; }
+  header, footer, nav, .actions, .question figure figcaption, .result, .print-control { display: none; }
+  main { padding: 0; }
+  .question { break-inside: avoid; font-size: 10.5pt; padding: 2mm 0; }
+  .question figure button { border: 0; }
+  .question figure img { max-height: 90mm; }
+  .question input, .question textarea { border: 0; border-bottom: 1px solid black; padding: 1mm; }
+  .question textarea { min-height: 16mm; }
+}
