@@ -12,7 +12,30 @@ function esc(x){return String(x??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&l
 function group(n){return groups.find(g=>g[2].includes(n))||groups[0]}
 function links(ns){return '<div class="links">'+ns.map(n=>'<button data-n="'+n+'">'+n+'. '+esc(data[n-1].title)+'</button>').join('')+'</div>'}
 function progress(){let x=$('progress');if(x)x.textContent='Изучено '+done.size+' из '+data.length}
-function openTopic(n){current=n;let t=data[n-1],g=group(n);$('detail').innerHTML='<p class="muted">'+esc(g[0])+' · Тема '+n+' / '+data.length+' · '+esc(t.date)+'</p><h2>'+esc(t.title)+'</h2><p>'+esc(t.body)+'</p><h3>Пояснение</h3><p>'+esc(details[n-1])+'</p><h3>Связанные темы</h3>'+links([...new Set(modules.filter(m=>m[3].includes(n)).flatMap(m=>m[3]))].filter(i=>i!==n).slice(0,6));$('prev').disabled=n===1;$('next').disabled=n===data.length;let b=$('complete');b.textContent=done.has(n)?'Изучено ✓':'Отметить изученным';b.classList.toggle('done',done.has(n));$('detail').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>openTopic(+b.dataset.n));if(!$('dlg').open)$('dlg').showModal()}
+const topicNotes = {
+  "13": "19 ноября 1942 года началось советское контрнаступление под Сталинградом. 2 февраля 1943 года завершилась ликвидация окружённой группировки. Эти даты отмечают начало контрнаступления и окончание битвы.",
+  "17": "18 января 1943 года в ходе операции «Искра» блокаду Ленинграда прорвали. Полностью блокаду сняли 27 января 1944 года.",
+  "21": "Берлинский гарнизон капитулировал 2 мая 1945 года. Акт о безоговорочной капитуляции Германии подписали поздно вечером 8 мая по центральноевропейскому времени, когда в Москве уже наступило 9 мая."
+};
+const mapTopics = [[13], [18, 19], [7, 8, 11], [14]];
+const materialTopics = [[9, 10], [13, 14, 15], [17, 18, 19], [31, 34, 36],
+  [16], [20, 21], [22, 23], [24, 25, 27]];
+function topicSources(n) {
+  const sources = maps.flatMap((src, i) =>
+    mapTopics[i].includes(n) ? [figure(src, mapNames[i])] : []);
+  sheets.forEach(({img, title}, i) => {
+    if (materialTopics[i].includes(n)) sources.push(figure(img, title.replace(/\.+pdf$/i, '')));
+  });
+  const documents = docs.filter(([, , , topics]) => topics.includes(n));
+  const documentList = documents.map(([title, date, summary]) =>
+    '<details><summary>' + esc(title) + ' · ' + esc(date) + '</summary><p>' +
+    esc(summary) + '</p></details>').join('');
+  const note = topicNotes[n];
+  return (note ? '<h3>Уточнение для ЕГЭ</h3><p>' + esc(note) + '</p>' : '') +
+    (sources.length ? '<h3>Карты и учебные материалы</h3>' + sources.join('') : '') +
+    (documentList ? '<h3>Документы по теме</h3>' + documentList : '');
+}
+function openTopic(n){current=n;let t=data[n-1],g=group(n);$('detail').innerHTML='<p class="muted">'+esc(g[0])+' · Тема '+n+' / '+data.length+' · '+esc(t.date)+'</p><h2>'+esc(t.title)+'</h2><p>'+esc(t.body)+'</p><h3>Пояснение</h3><p>'+esc(details[n-1])+'</p><h3>Связанные темы</h3>'+links([...new Set(modules.filter(m=>m[3].includes(n)).flatMap(m=>m[3]))].filter(i=>i!==n).slice(0,6))+topicSources(n);$('prev').disabled=n===1;$('next').disabled=n===data.length;let b=$('complete');b.textContent=done.has(n)?'Изучено ✓':'Отметить изученным';b.classList.toggle('done',done.has(n));wire($('detail'));if(!$('dlg').open)$('dlg').showModal()}
 $('close').onclick=()=>$('dlg').close();$('prev').onclick=()=>openTopic(current-1);$('next').onclick=()=>openTopic(current+1);$('complete').onclick=()=>{done.has(current)?done.delete(current):done.add(current);try{localStorage.setItem('ussr3945-topics-v1',JSON.stringify([...done]))}catch(e){}openTopic(current);progress();if(view===tabs[0])updateTopics()};
 function topicList(){return data.filter(t=>(!filter||group(t.n)[0]===filter)&&[t.title,t.date,t.body,details[t.n-1]].join(' ').toLowerCase().includes(query.toLowerCase())).map(t=>'<button class="'+(done.has(t.n)?'done':'')+'" style="--c:'+group(t.n)[1]+'" data-n="'+t.n+'"><b>'+t.n+'. '+esc(t.title)+(done.has(t.n)?' ✓':'')+'</b><small>'+esc(t.date)+'</small></button>').join('')}
 function updateTopics(){if(!$('topics'))return;$('topics').innerHTML=topicList()||'<p>Темы не найдены.</p>';document.querySelectorAll('.hot').forEach(b=>{let n=+b.dataset.n;b.classList.toggle('dim',!!filter&&group(n)[0]!==filter);b.classList.toggle('done',done.has(n))});wire($('topics'))}
@@ -49,7 +72,7 @@ else if(tab==='Документы'){m.innerHTML='<h2>Исторические д
 else if(tab==='Словарь'){m.innerHTML='<h2>Словарь терминов</h2>';searchable(m,terms.slice().sort((a,b)=>a[0].localeCompare(b[0],'ru')),x=>ref(x[0],'<p>'+esc(x[1])+'</p>',x[2]),'Введите термин')}
 else if(tab==='Культура'){m.innerHTML='<h2>Культура военных лет</h2><p>Культура отражала опыт фронта и тыла, поддерживала общественную мобилизацию и сохраняла память о событиях войны.</p>';searchable(m,culture,x=>ref(x[2],'<small>'+esc(x[0])+' · '+esc(x[1])+'</small><p>'+esc(x[3])+'</p>',[38]),'Автор, произведение или вид искусства')}
 else if(tab==='Всеобщая история'){m.innerHTML='<h2>Вторая мировая война: всеобщая история</h2>';searchable(m,world,x=>ref(x[1],'<small>'+esc(x[0])+'</small><p>'+esc(x[2])+'</p>',x[3]),'Событие, страна или дата')}
-else if(tab==='Карты'){m.innerHTML='<h2>Исторические карты</h2><p class="muted">Нажмите на карту для полноэкранного просмотра. Колесо мыши или кнопки изменяют масштаб; перетаскивание перемещает карту.</p>'+maps.map((s,i)=>ref(mapNames[i],figure(s,mapNames[i]),[[13],[18],[8],[14]][i])).join('')}
+else if(tab==='Карты'){m.innerHTML='<h2>Исторические карты</h2><p class="muted">Нажмите на карту для полноэкранного просмотра. Колесо мыши или кнопки изменяют масштаб; перетаскивание перемещает карту.</p>'+maps.map((s,i)=>ref(mapNames[i],figure(s,mapNames[i]),mapTopics[i])).join('')}
 else if(tab==='Иллюстрации'){m.innerHTML='<h2>Плакаты и исторические иллюстрации</h2><div class="art-grid">'+Array.from({length:7},(_,i)=>'<article>'+figure('assets/img-0'+(i+1)+'.png','Плакат '+(i+1))+'</article>').join('')+'</div>'}
 else if(tab==='Учебные материалы'){m.innerHTML='<h2>Учебные материалы</h2>'+sheets.map((x,i)=>'<article><details><summary>'+esc((i+1)+'. '+x.title.replace(/\.pdf$/i,''))+'</summary>'+figure(x.img,x.title)+'</details></article>').join('')}
 else {artRender(m)}wire(m)}
