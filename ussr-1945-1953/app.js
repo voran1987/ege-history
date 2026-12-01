@@ -110,7 +110,7 @@ function openTopic(id) {
   $('detail').innerHTML = `<p class="muted">Пункт ${id} · ${groups[group][0]}</p><h2>${title}</h2>
     <p><strong>${date}</strong></p><p>${description}</p><p>${takeaway}</p>
     ${images.map(image => materialFigure(image)).join('')}
-    <div class="actions"><button data-study aria-pressed="${studied.has(id)}">${studied.has(id) ? '✓ Изучено' : 'Отметить как изученное'}</button>
+    <div class="actions">${questions.some(question => question.topics.includes(id)) ? `<button data-practice="${id}">Задания по теме</button>` : ''}<button data-study aria-pressed="${studied.has(id)}">${studied.has(id) ? '✓ Изучено' : 'Отметить как изученное'}</button>
     <button data-topic="${previous?.[0] ?? ''}" ${previous ? '' : 'disabled'}>← Предыдущая тема</button>
     <button data-topic="${next?.[0] ?? ''}" ${next ? '' : 'disabled'}>Следующая тема →</button></div>`;
   if (!$('topic').open) $('topic').showModal();
@@ -128,26 +128,41 @@ function optionList(items, lettered = false) {
   return `<ol${lettered ? ' class="lettered"' : ''}>${items.map((item, i) => lettered ? `<li>${letters[i]}) ${item}</li>` : `<li>${item}</li>`).join('')}</ol>`;
 }
 
-function renderPractice() {
+function renderPractice(topicId = null) {
+  const title = '<h2>Задания из сборника Артасова, 2026</h2>';
+  if (!questions.length) {
+    main.innerHTML = title + '<p>Подбор заданий для этого периода отложен.</p>';
+    return;
+  }
   const taskList = questions.map((question, i) => {
+    if (topicId && !question.topics.includes(topicId)) return '';
     const n = i + 1;
     const field = question.long
       ? `<textarea id="answer-${n}" rows="4"></textarea>`
       : `<input id="answer-${n}" type="text" autocomplete="off" ${question.options ? 'inputmode="numeric"' : ''}>`;
+    const table = question.table
+      ? `<table><thead><tr><th>Географический объект</th><th>Событие</th><th>Время</th></tr></thead><tbody>${question.table.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+      : '';
     const options = question.left
       ? `<div class="matching"><div><h3>Первый столбец</h3>${optionList(question.left, true)}</div><div><h3>Второй столбец</h3>${optionList(question.options)}</div></div>`
       : question.options ? optionList(question.options) : '';
-    return `<article class="question"><h3>Задание ${n} · ${question.type}</h3>
-      <p>${question.prompt}</p>${options}
+    return `<article class="question"><h3>Вариант ${question.variant}, № ${question.number} · ${question.type}</h3>
+      <p>${question.prompt}</p>${table}${options}
+      ${question.sourceRequired ? `<p>Для выполнения откройте текст задания в сборнике на печатной странице ${question.page}.</p>` : ''}
+      <details class="task-source"><summary>Источник для преподавателя</summary><p>Артасов, 2026. Печатная страница ${question.page}${question.keyPage ? `, ответы и критерии: с. ${question.keyPage}` : ''}.</p></details>
       ${question.material ? materialFigure(materials.find(m => m[2] === question.material), true) : ''}
       <form data-question="${i}"><label for="answer-${n}">Ответ</label>${field}
       <div class="actions">${question.long ? '' : '<button type="submit" class="primary">Проверить ответ</button>'}
         <button type="button" data-reveal>Правильный ответ</button><button type="reset">Очистить</button></div>
       <div class="result" aria-live="polite"></div></form></article>`;
   }).join('');
-  main.innerHTML = `<div id="practice-title"><h2>Задания в формате ЕГЭ</h2>
-    <p class="muted">Авторские задания по блоку. Развёрнутый ответ можно сравнить с образцом.${config.practiceNote ? ' ' + config.practiceNote : ''}</p>
-    <button class="print-control" data-print>Печать A4</button></div>${taskList}`;
+  const choices = topics.map(([id, , , name]) =>
+    `<option value="${id}" ${id === topicId ? 'selected' : ''}>${name}</option>`).join('');
+  main.innerHTML = `<div id="practice-title">${title}
+    <label class="practice-filter">Тема <select id="practice-topic"><option value="">Все темы</option>${choices}</select></label>
+    ${taskList ? '<button class="print-control" data-print>Печать A4</button>' : '<p>В подборке нет подтверждённых заданий по этой теме.</p>'}
+    </div>${taskList}`;
+  $('practice-topic').onchange = event => renderPractice(Number(event.target.value) || null);
 }
 
 function normalize(text) {
@@ -184,8 +199,14 @@ $('nav').innerHTML = Object.entries(sections).map(([id, [label]]) =>
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
-  const { section, topic, group, image, exercise, study, reveal, print } = button.dataset;
+  const { section, topic, group, image, exercise, study, reveal, print, practice } = button.dataset;
   if (section) show(section);
+  if (practice) {
+    $('topic').close();
+    show('practice');
+    renderPractice(Number(practice));
+    $('practice-topic').focus();
+  }
   if (topic) openTopic(Number(topic));
   if (group !== undefined) {
     selectedGroup = group;

@@ -15,7 +15,7 @@ h1 { font-size: clamp(29px, 4vw, 46px); margin: 8px 0; }
 h2 { font-size: 27px; margin: 12px 0; }
 h3 { font-size: 20px; margin: 12px 0; }
 a { color: var(--blue); }
-button, input, textarea { font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); padding: 8px 12px; }
+button, input, textarea, select { font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); padding: 8px 12px; }
 button, summary { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 button.active, button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
@@ -48,6 +48,9 @@ figure { margin: 10px 0; }
 figure button { width: 100%; padding: 0; }
 figure img { height: min(330px, 58vw); object-fit: contain; }
 figcaption { margin-top: 6px; }
+.practice-filter { display: block; margin: 8px 0; }
+.practice-filter select { max-width: 100%; }
+.task-source { font-size: .9rem; color: var(--muted); }
 .question, #practice-title { max-width: 180mm; margin-inline: auto; }
 .question { border-top: 1px solid var(--line); padding: 14px 0; }
 .question figure { max-width: 130mm; }
@@ -68,7 +71,7 @@ ol { padding-left: 25px; }
 @media print {
   @page { size: A4; margin: 14mm; }
   body { background: white; }
-  header, footer, nav, .actions, .question figure figcaption, .result, .print-control { display: none; }
+  header, footer, nav, .actions, .question figure figcaption, .result, .print-control, .task-source, .practice-filter { display: none; }
   main { padding: 0; }
   .question { break-inside: avoid; font-size: 10.5pt; padding: 2mm 0; }
   .question figure button { border: 0; }
