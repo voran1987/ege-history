@@ -1,0 +1,134 @@
+#examMaps > h3 {
+  margin: 24px 0 12px;
+}
+
+.exam-map-set {
+  border: 1px solid #d5dad7;
+  border-radius: 12px;
+  background: #fff;
+  margin: 0 0 24px;
+}
+
+.exam-map-set > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid #d5dad7;
+  background: #eef2ef;
+  border-radius: 12px 12px 0 0;
+}
+
+.exam-map-set > header > h4 {
+  margin: 0;
+  color: #233d35;
+  font-size: 1rem;
+}
+
+.exam-map-set > header > a {
+  color: #385b52;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.exam-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: start;
+  gap: clamp(16px, 2.4vw, 32px);
+  padding: clamp(12px, 2vw, 22px);
+}
+
+.exam-map-figure {
+  position: sticky;
+  top: 12px;
+  margin: 0;
+  min-width: 0;
+}
+
+.exam-map-preview {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d5dad7;
+  border-radius: 8px;
+  background: #f7f8f6;
+  cursor: zoom-in;
+  color: #233d35;
+}
+
+.exam-map-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70svh;
+  object-fit: contain;
+}
+
+.exam-map-preview span {
+  display: block;
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.exam-map-question {
+  border-bottom: 1px solid #e1e5e2;
+  padding: 0 0 16px;
+  margin: 0 0 16px;
+  min-width: 0;
+}
+
+.exam-map-question:last-child {
+  border: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.exam-map-question h5 {
+  width: fit-content;
+  margin: 0 0 8px;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: #e7efe9;
+  color: #24463b;
+  font: 700 .9rem/1.35 system-ui, sans-serif;
+}
+
+#view.ege-a4 .exam-map-question .art-input {
+  width: 100%;
+  max-width: 300px;
+}
+
+.exam-map-question ol {
+  margin: 8px 0 14px;
+  padding-left: 26px;
+}
+
+.exam-map-question li + li {
+  margin-top: 5px;
+}
+
+.exam-map-question .art-result:empty {
+  display: none;
+}
+
+.exam-map-question [data-map-result="correct"] {
+  color: #19632e;
+}
+
+.exam-map-question [data-map-result="wrong"] {
+  color: #9c3c27;
+}
+
+.exam-map-return {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .exam-map-layout { grid-template-columns: minmax(0, 1fr); }
+  .exam-map-figure { position: static; }
+  .exam-map-preview img { max-height: 60svh; }
+  .exam-map-return { display: inline-block; }
+}
