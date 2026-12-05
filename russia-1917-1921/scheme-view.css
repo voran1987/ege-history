@@ -22,22 +22,67 @@
   font-size: clamp(1.05rem, 3vw, 1.35rem);
 }
 
-.scheme-view-toolbar select {
-  max-width: 100%;
-  margin-inline-start: 5px;
-  padding: 6px;
-  font: inherit;
-  color: inherit;
+.scheme-view .scheme-colorized {
+  width: min(100%, calc(max(280px, 100svh - 210px) * 1.381));
+  min-width: 0;
+  margin-inline: auto;
+  isolation: isolate;
 }
 
-.scheme-view .mapscroll {
-  overflow: auto;
-  max-height: 78svh;
-  background: #f8f8f4;
+.scheme-colorized img {
+  filter: contrast(.93) brightness(1.05);
 }
 
-.scheme-view .map {
-  width: var(--scheme-width, max(100%, 850px));
+.scheme-colors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.scheme-colors span {
+  position: absolute;
+  inset: 0;
+}
+
+.scheme-years {
+  background: #e9dcb9;
+  clip-path: polygon(2.5% 9.4%, 97.1% 8.3%, 97.3% 15.2%, 2.6% 16.3%);
+}
+
+.scheme-foreign {
+  background: #c1e1f3;
+  clip-path: polygon(2.6% 16.3%, 97.3% 15.2%, 97.5% 34.3%, 2.7% 35.6%);
+}
+
+.scheme-domestic {
+  background: #f2cdd2;
+  clip-path: polygon(2.7% 35.6%, 97.5% 34.3%, 97.7% 65.7%, 2.8% 67.2%);
+}
+
+.scheme-economy {
+  background: #d3e6ba;
+  clip-path: polygon(2.8% 67.2%, 97.7% 65.7%, 97.8% 83.3%, 3% 84.9%);
+}
+
+.scheme-culture {
+  background: #ddd0ee;
+  clip-path: polygon(3% 84.9%, 97.8% 83.3%, 98% 94.7%, 3.2% 96.1%);
+}
+
+.scheme-colorized .point {
+  z-index: 1;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px #1e2b3555;
+}
+
+@media (max-width: 620px) {
+  .scheme-colorized .point {
+    width: clamp(12px, 3.4vw, 21px);
+    height: clamp(12px, 3.4vw, 21px);
+    font-size: clamp(8px, 2.1vw, 11px);
+    border-width: 1px;
+  }
 }
 
 .scheme-view .point:focus-visible {
@@ -93,10 +138,6 @@
 }
 
 @media (max-width: 620px) {
-  .scheme-view .mapscroll {
-    max-height: 65svh;
-  }
-
   .scheme-index .legend button {
     min-height: 42px;
   }
