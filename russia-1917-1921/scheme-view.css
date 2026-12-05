@@ -1,0 +1,103 @@
+.scheme-view {
+  border: 1px solid #d5dad7;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.scheme-view-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 14px clamp(12px, 2vw, 22px);
+  background: #eef2ef;
+  border-bottom: 1px solid #d5dad7;
+}
+
+.scheme-view-toolbar h2 {
+  margin: 0;
+  color: #233d35;
+  font-size: clamp(1.05rem, 3vw, 1.35rem);
+}
+
+.scheme-view-toolbar select {
+  max-width: 100%;
+  margin-inline-start: 5px;
+  padding: 6px;
+  font: inherit;
+  color: inherit;
+}
+
+.scheme-view .mapscroll {
+  overflow: auto;
+  max-height: 78svh;
+  background: #f8f8f4;
+}
+
+.scheme-view .map {
+  width: var(--scheme-width, max(100%, 850px));
+}
+
+.scheme-view .point:focus-visible {
+  z-index: 1;
+  outline: 3px solid #263630;
+  outline-offset: 3px;
+}
+
+.scheme-view .point.done {
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.scheme-index {
+  margin-top: 24px;
+}
+
+.scheme-index h2 {
+  margin: 0 0 8px;
+}
+
+.scheme-index .legend {
+  margin: 0 0 12px;
+}
+
+.scheme-index-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+}
+
+.scheme-index-tools input {
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.scheme-index-tools p {
+  margin: 0;
+}
+
+.scheme-index .topiclist button {
+  background: #fff;
+}
+
+.scheme-index .topiclist button:hover {
+  background: #f1f5f2;
+}
+
+.scheme-index .topiclist button > span:last-child {
+  margin-left: auto;
+}
+
+@media (max-width: 620px) {
+  .scheme-view .mapscroll {
+    max-height: 65svh;
+  }
+
+  .scheme-index .legend button {
+    min-height: 42px;
+  }
+}

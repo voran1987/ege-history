@@ -81,36 +81,20 @@ function renderCivilWarMapSets(root, query) {
   const sets = civilWarMapSets.filter(set => set.keywords.toLowerCase().includes(query));
   root.innerHTML = sets.length ? '<h3>№ 9–12 · Работа с картой</h3>' + sets.map((set) => {
     const src = 'assets/exam-maps/' + set.image;
-    const number = civilWarMapSets.indexOf(set) + 1;
-    return '<article class="exam-map-set"><header><h4>Комплект ' + number +
-      '</h4><a href="https://hist-ege.sdamgia.ru/problem?id=' + set.source +
-      '" target="_blank" rel="noopener">' + esc(set.credit) + '</a></header>' +
-      '<div class="exam-map-layout"><figure class="exam-map-figure">' +
-      '<button type="button" class="exam-map-preview" data-map-preview="' + src + '">' +
-      '<img src="' + src + '" alt="Карта к заданиям № 9–12, комплект ' + number +
-      '" loading="lazy"><span>Увеличить карту</span></button></figure><div>' +
-      set.questions.map(([prompt, , choices], i) => '<form class="exam-map-question" data-map-source="' + set.source +
-        '" data-map-question="' + i + '"><h5>№ ' + (9+i) + '</h5><p class="art-question">' +
+    return '<article class="ref"><p class="hint">Комплект ' + (civilWarMapSets.indexOf(set) + 1) +
+      ' · <a href="https://hist-ege.sdamgia.ru/problem?id=' + set.source +
+      '" target="_blank" rel="noopener">' + esc(set.credit) + '</a></p>' +
+      '<p><a href="' + src + '" target="_blank" rel="noopener"><img src="' + src +
+      '" alt="Карта к заданиям № 9–12" loading="lazy" style="display:block;max-width:100%;height:auto"></a></p>' +
+      set.questions.map(([prompt, answers, choices], i) => '<form data-map-source="' + set.source +
+        '" data-map-question="' + i + '"><h4>№ ' + (9+i) + '</h4><p class="art-question">' +
         esc(prompt) + '</p>' + (choices ? '<ol>' + choices.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' : '') +
-        '<input class="art-input" aria-label="Ответ на задание № ' + (9+i) + '" autocomplete="off"' +
-        (choices ? ' inputmode="numeric"' : '') + '>' +
+        '<input class="art-input" aria-label="Ответ на задание № ' + (9+i) + '" autocomplete="off">' +
         '<div class="art-actions"><button>Проверить ответ</button>' +
         '<button type="button" data-map-reveal>Правильный ответ</button>' +
-        '<button type="reset">Очистить</button>' +
-        '<button type="button" class="exam-map-return" data-map-preview="' + src + '">Карта</button></div>' +
-        '<p class="art-result" role="status"></p></form>').join('') +
-      '</div></div></article>';
+        '<button type="reset">Очистить</button></div><p class="art-result" role="status"></p></form>').join('') +
+      '</article>';
   }).join('') : '';
-  for (const button of root.querySelectorAll('[data-map-preview]')) {
-    button.onclick = () => {
-      const dialog = document.getElementById('mapLarge');
-      const image = document.getElementById('mapLargeImage');
-      image.src = button.dataset.mapPreview;
-      image.style.cssText = 'display:block;width:max(100%, 950px);height:auto';
-      image.parentElement.scrollTo(0, 0);
-      dialog.showModal();
-    };
-  }
   const normalize = value => value.toLowerCase().replace(/ё/g, 'е').replace(/[^а-я0-9]/g, '');
   for (const form of root.querySelectorAll('form')) {
     const [, answers, choices] = sets.find(set => set.source === Number(form.dataset.mapSource))
@@ -120,18 +104,11 @@ function renderCivilWarMapSets(root, query) {
     form.onsubmit = event => {
       event.preventDefault();
       const answer = compare(form.querySelector('input').value);
-      const correct = answers.some(expected => compare(expected) === answer);
-      result.dataset.mapResult = !answer ? '' : correct ? 'correct' : 'wrong';
-      result.textContent = !answer ? 'Введите ответ.' : correct ? 'Верно.' : 'Проверьте ответ.';
+      result.textContent = !answer ? 'Введите ответ.' :
+        answers.some(expected => compare(expected) === answer) ? 'Верно.' : 'Проверьте ответ.';
     };
-    form.onreset = () => {
-      result.dataset.mapResult = '';
-      result.textContent = '';
-    };
-    form.querySelector('[data-map-reveal]').onclick = () => {
-      result.dataset.mapResult = '';
-      result.textContent = 'Ответ: ' + answers[0];
-    };
+    form.onreset = () => { result.textContent = ''; };
+    form.querySelector('[data-map-reveal]').onclick = () => { result.textContent = 'Ответ: ' + answers[0]; };
   }
   return sets.length;
 }
