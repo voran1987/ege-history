@@ -179,26 +179,34 @@ function artSourcePair(variant, page, end) {
   }).join('')+'</article>';
 }
 function renderArtasov(el){
- const types=[...new Set(artasovRows.map(a=>a[1]).filter(n=>n!==14))].sort((a,b)=>a-b);
- el.innerHTML='<h2>Задания ЕГЭ</h2><p>Тематическая подборка из сборника И. А. Артасова (ред.), 2026, и комплекты заданий по картам Гражданской войны.</p><p class="hint">Выполните задания и проверьте ответы. Для второй части доступны критерии оценивания.</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0"><label for="artType">Тип задания</label><select id="artType" style="padding:8px;border:1px solid #aaa;background:var(--paper,#fff);font:inherit;color:inherit"><option value="">Все ('+(artasovRows.length+civilWarMapSets.length*4)+')</option>'+'<option value="maps">№ 9–12 · Работа с картой</option>'+types.map(n=>'<option value="'+n+'">№ '+(n===13?'13–14 · Работа с источником':n+' · '+esc(artasovLabels[n]))+'</option>').join('')+'</select><input id="artSearch" placeholder="Поиск по теме" style="max-width:320px"></div><div id="examMaps"></div><div id="artList"></div>';
+ const types=[...new Set([...artasovRows.map(a=>a[1]).filter(n=>n!==14),'maps'])].sort((a,b)=>(a==='maps'?9:a)-(b==='maps'?9:b));
+ el.innerHTML='<h2>Задания ЕГЭ</h2><p>Тематическая подборка из сборника И. А. Артасова (ред.), 2026, и комплекты заданий по картам Гражданской войны.</p><p class="hint">Выполните задания и проверьте ответы. Для второй части доступны критерии оценивания.</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0"><label for="artType">Тип задания</label><select id="artType" style="padding:8px;border:1px solid #aaa;background:var(--paper,#fff);font:inherit;color:inherit"><option value="">Все ('+(artasovRows.length+civilWarMapSets.length*4)+')</option>'+types.map(n=>'<option value="'+n+'">№ '+(n==='maps'?'9–12 · Работа с картой':n===13?'13–14 · Работа с источником':n+' · '+esc(artasovLabels[n]))+'</option>').join('')+'</select><input id="artSearch" placeholder="Поиск по теме" style="max-width:320px"></div><div id="artList"></div>';
  const renderRows=()=>{
  const t=el.querySelector('#artType').value,q=el.querySelector('#artSearch').value.toLowerCase().trim();
- const maps = el.querySelector('#examMaps');
- maps.replaceChildren();
+ const maps = document.createElement('div');
+ maps.id = 'examMaps';
  const hasMaps = (!t || t==='maps') && renderCivilWarMapSets(maps,q);
+ let insertMaps = hasMaps;
  const items=artasovRows.filter(a=>(!t||a[1]===+t||(t==='13'&&a[1]===14))&&a[3].toLowerCase().includes(q)).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
  let last=0;
  const renderedSources = new Set();
  el.querySelector('#artList').innerHTML=items.map(a=>{
  const [v,n,p,,ans,end]=a;
+ const before = insertMaps && n>=9 ? '<div data-map-position></div>' : '';
+ if(before)insertMaps=false;
  if(n===13||n===14){
   if(renderedSources.has(v))return '';
   renderedSources.add(v);
   const heading=last===13?'':'<h3 style="margin-top:24px">№ 13–14 · Работа с источником</h3>';
   last=13;
-  return heading+artSourcePair(v,p,end);
+  return before+heading+artSourcePair(v,p,end);
  }
- const key=v+'-'+n,body=artasovText[key],head=n!==last?'<h3 style="margin-top:24px">№ '+n+' · '+esc(artasovLabels[n])+'</h3>':'';last=n;return head+'<article class="ref" id="exercise-'+key+'" tabindex="-1" style="padding:18px;margin:12px 0"><p class="hint">Вариант '+v+' · PDF '+p+(end?'–'+end:'')+'</p>'+(n===16?'':artasovImages(key))+(body?artBody(key,n,body):'')+(n===16?artasovImages(key):'')+artAnswer(key,n,ans)+'</article>'}).join('')||(hasMaps?'':'<p>Задания не найдены.</p>');
+ const key=v+'-'+n,body=artasovText[key],head=n!==last?'<h3 style="margin-top:24px">№ '+n+' · '+esc(artasovLabels[n])+'</h3>':'';last=n;return before+head+'<article class="ref" id="exercise-'+key+'" tabindex="-1" style="padding:18px;margin:12px 0"><p class="hint">Вариант '+v+' · PDF '+p+(end?'–'+end:'')+'</p>'+(n===16?'':artasovImages(key))+(body?artBody(key,n,body):'')+(n===16?artasovImages(key):'')+artAnswer(key,n,ans)+'</article>'}).join('')||(hasMaps?'':'<p>Задания не найдены.</p>');
+ if(hasMaps){
+  const position = el.querySelector('[data-map-position]');
+  if(position)position.replaceWith(maps);
+  else el.querySelector('#artList').append(maps);
+ }
  el.querySelectorAll('[data-art-check]').forEach(b=>b.onclick=()=>{const k=b.dataset.artCheck,a=artasovRows.find(x=>x[0]+'-'+x[1]===k),i=el.querySelector('[data-art-input="'+k+'"]'),r=el.querySelector('[data-art-result="'+k+'"]');const norm=x=>x.toLowerCase().replace(/[^а-яёa-z0-9]/g,'');r.textContent=!i.value.trim()?'Введите ответ':[a[4],...(artasovIllustrated[k]?.alt||[])].some(v=>norm(i.value)===norm(v))?'Верно':'Проверьте ответ';r.style.color=[a[4],...(artasovIllustrated[k]?.alt||[])].some(v=>norm(i.value)===norm(v))?'#19632e':'#9c3c27'});
  el.querySelectorAll('[data-art-show]').forEach(b=>b.onclick=()=>{const k=b.dataset.artShow,a=artasovRows.find(x=>x[0]+'-'+x[1]===k),r=el.querySelector('[data-art-result="'+k+'"]');r.style.color='';r.innerHTML=artParagraphs(artasovCriteria[k]||a[4]||'Ответ пока не добавлен.')});
  el.querySelectorAll('[data-art-reset]').forEach(b=>b.onclick=()=>{const k=b.dataset.artReset;el.querySelector('[data-art-input="'+k+'"]').value='';el.querySelector('[data-art-result="'+k+'"]').textContent=''});
