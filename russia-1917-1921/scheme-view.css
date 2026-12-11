@@ -143,3 +143,36 @@
     min-height: 42px;
   }
 }
+
+.scheme-view-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.scheme-view .scheme-original {
+  background: #fff;
+}
+
+.scheme-original img {
+  filter: none;
+  mix-blend-mode: normal;
+}
+
+.scheme-original .scheme-colors,
+.scheme-original .point {
+  display: none;
+}
+
+.source-table {
+  margin: 0 0 16px;
+}
+
+.source-table img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+}
