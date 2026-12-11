@@ -1,7 +1,7 @@
 .scheme-view {
   border: 1px solid #d5dad7;
   border-radius: 12px;
-  background: #fff;
+  background: var(--paper);
   overflow: hidden;
 }
 
@@ -23,14 +23,15 @@
 }
 
 .scheme-view .scheme-colorized {
-  width: min(100%, calc(max(280px, 100svh - 210px) * 1.381));
+  width: 100%;
   min-width: 0;
-  margin-inline: auto;
+  background: var(--paper);
   isolation: isolate;
 }
 
 .scheme-colorized img {
   filter: contrast(.93) brightness(1.05);
+  mix-blend-mode: multiply;
 }
 
 .scheme-colors {
