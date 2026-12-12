@@ -199,7 +199,7 @@
   background: var(--paper);
 }
 
-#sourceViewer {
+#sourceViewer, #documentViewer {
   width: 100%;
   height: 100%;
   max-width: none;
@@ -210,7 +210,7 @@
   background: var(--paper);
 }
 
-#sourceViewer[open] {
+#sourceViewer[open], #documentViewer[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
 }
@@ -242,4 +242,26 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.document-reader {
+  overflow: auto;
+  padding: 18px clamp(16px, 5vw, 48px) 36px;
+}
+
+.document-reader > * {
+  max-width: 76ch;
+  margin-inline: auto;
+}
+
+#documentViewerText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 1.125rem/1.65 Georgia, serif;
+}
+
+@media print {
+  #documentViewer[open] .document-reader {
+    overflow: visible;
+  }
 }
