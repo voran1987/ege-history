@@ -43,3 +43,14 @@ dialog img { display: block; width: 100%; height: auto; }
   .task-group { padding: 9px; }
   dialog img { min-width: 620px; }
 }
+
+.fipi-example {
+  margin: 16px 0 24px;
+  padding: clamp(12px, 3vw, 22px);
+  border-left: 4px solid var(--accent);
+  background: #fff;
+}
+.fipi-example h4 { margin: 0 0 10px; font-size: 1.05rem; }
+.fipi-example dt { margin-top: 8px; font-weight: 650; }
+.fipi-example dd { margin: 2px 0 0; }
+.fipi-example p:last-child { margin-bottom: 0; font-size: .9rem; }
