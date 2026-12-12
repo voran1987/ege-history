@@ -17,12 +17,14 @@ function answerField(n) {
   const label = '<label for="answer-' + n + '">Ответ на № ' + n + '</label>';
   const attrs = 'name="' + n + '" id="answer-' + n + '" autocomplete="off"';
   const field = n <= 12
-    ? '<input type="text" ' + attrs + (numeric ? ' inputmode="numeric"' : '') + '>'
-    : '<textarea ' + attrs + ' rows="4"></textarea>';
-  const button = '<button type="button" data-check="' + n + '">' +
-    (n <= 12 ? 'Проверить' : 'Сверить с образцом') + '</button>';
-  return '<div class="answer">' + label + field + button +
-    '<p role="status" id="result-' + n + '" hidden></p></div>';
+    ? '<input type="text" ' + attrs + ' placeholder="Введите ответ"' + (numeric ? ' inputmode="numeric"' : '') + '>'
+    : '<textarea ' + attrs + ' rows="4" placeholder="Запишите развёрнутый ответ"></textarea>';
+  const check = n <= 12 ? '<button type="button" data-check="' + n + '">Проверить ответ</button>' : '';
+  const show = '<button type="button" data-show="' + n + '">' +
+    (n <= 12 ? 'Правильный ответ' : 'Правильный ответ и критерии') + '</button>';
+  const reset = '<button type="button" data-clear="' + n + '">Очистить</button>';
+  return '<div class="answer">' + label + field + '<div class="answer-actions">' +
+    check + show + reset + '</div><div role="status" id="result-' + n + '" class="answer-result" hidden></div>';
 }
 
 document.querySelector('#tasks').innerHTML = variants[variant].map(({numbers, images}) => {
@@ -53,10 +55,6 @@ function checkAnswer(n) {
   const key = answerKeys[variant][n - 1];
   result.hidden = false;
   delete result.dataset.state;
-  if (n > 12) {
-    result.textContent = 'Образец для самопроверки. ' + key;
-    return 'review';
-  }
   if (!input.value.trim()) {
     result.textContent = 'Введите ответ.';
     return 'empty';
@@ -66,8 +64,40 @@ function checkAnswer(n) {
   const actual = normalize(input.value, unordered);
   const correct = expected.some(answer => normalize(answer, unordered) === actual);
   result.dataset.state = correct ? 'correct' : 'incorrect';
-  result.textContent = correct ? 'Верно.' : 'Проверьте ответ. Ключ — ' + expected[0] + '.';
+  result.textContent = correct ? 'Верно.' : 'Проверьте ответ.';
   return result.dataset.state;
+}
+
+const reviewCriteria = {
+  13: 'Сверьте все три запрошенных элемента. Имена и даты должны соответствовать условию.',
+  14: 'Проверьте, что ответы на все три вопроса основаны на данном отрывке и содержат нужные сведения.',
+  15: 'Проверьте оба элемента ответа. Каждый должен соответствовать указанному периоду и событию.',
+  16: 'Сверьте ответ и обоснование. Обоснование должно опираться на конкретную деталь изображения.',
+  17: 'Сверьте номер изображения и второй элемент ответа, который требуется в условии.',
+  18: 'Сверьте год, имя военачальника и объяснение из отрывка.',
+  19: 'Сверьте пункты а, б и в. В каждом нужна конкретная причина или предпосылка, указанная в задании.',
+  20: 'Ответьте на оба вопроса. В каждом ответе нужна конкретная историческая связь или факт.',
+  21: 'Проверьте тезис и два самостоятельных обоснования. В каждом используйте факты, требуемые в условии.',
+  22: 'Проверьте, что каждый из двух аргументов подтверждает тезис и опирается на свои исторические факты.'
+};
+
+function showAnswer(n) {
+  const result = document.querySelector('#result-' + n);
+  const key = answerKeys[variant][n - 1];
+  delete result.dataset.state;
+  const heading = document.createElement('strong');
+  heading.textContent = n <= 12 ? 'Правильный ответ' : 'Образец ответа';
+  const content = document.createElement('p');
+  content.textContent = Array.isArray(key) ? key[0] : key;
+  result.replaceChildren(heading, content);
+  if (n > 12) {
+    const criteria = document.createElement('strong');
+    criteria.textContent = 'Критерии для самопроверки';
+    const guide = document.createElement('p');
+    guide.textContent = reviewCriteria[n];
+    result.append(criteria, guide);
+  }
+  result.hidden = false;
 }
 
 form.addEventListener('input', ({target}) => {
@@ -81,6 +111,13 @@ form.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   if (button.dataset.check) checkAnswer(Number(button.dataset.check));
+  if (button.dataset.show) showAnswer(Number(button.dataset.show));
+  if (button.dataset.clear) {
+    const input = form.elements.namedItem(button.dataset.clear);
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
+  }
   if (button.dataset.image) {
     enlarged.src = 'assets/' + button.dataset.image;
     enlarged.alt = button.querySelector('img').alt;

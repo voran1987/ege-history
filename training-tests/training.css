@@ -25,9 +25,11 @@ nav [aria-current], .primary { background: var(--accent); color: #fff; border-co
 .answer { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
 .answer label { flex: 0 0 100%; font-weight: 650; }
 input, textarea { font: inherit; border: 1px solid #87958f; border-radius: 5px; padding: 8px; color: inherit; }
-input { width: min(100%, 240px); }
+input { width: 100%; }
 textarea { width: 100%; min-height: 100px; resize: vertical; }
-.answer p { margin: 6px 0 0; flex: 1 1 100%; }
+.answer-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.answer-result { width: 100%; }
+.answer-result p { margin: 4px 0 8px; }
 [data-state="correct"] { color: #1c6644; }
 [data-state="incorrect"] { color: #962e2e; }
 .feedback { position: sticky; bottom: 0; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--paper); }
