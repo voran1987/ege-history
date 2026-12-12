@@ -1,0 +1,43 @@
+:root {
+  color-scheme: light;
+  --paper: #f6f4ed;
+  --ink: #222b2e;
+  --border: #d3d5ca;
+  --accent: #284f45;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.53 system-ui, sans-serif; }
+main { max-width: 1080px; margin: auto; padding: 28px clamp(14px, 4vw, 42px) 48px; }
+h1, h2 { font-family: Georgia, serif; }
+h1 { margin: 14px 0 20px; font-size: clamp(30px, 6vw, 50px); }
+h2 { margin: 26px 0 12px; }
+a { color: var(--accent); }
+nav, .feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+nav a, button { border: 1px solid var(--border); border-radius: 6px; background: #fff; padding: 9px 13px; font: inherit; color: inherit; text-decoration: none; cursor: pointer; }
+nav [aria-current], .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.hint { color: #555f61; }
+.task-group { background: #fff; border: 1px solid var(--border); border-radius: 8px; margin: 0 0 16px; padding: 14px; }
+.task-group h3 { margin: 0 0 10px; font: 700 20px Georgia, serif; }
+.conditions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr)); gap: 12px; align-items: start; }
+.conditions button { min-width: 0; padding: 0; overflow: hidden; }
+.conditions img { width: 100%; max-width: 630px; display: block; margin: auto; }
+.answers { display: grid; gap: 10px; margin-top: 12px; }
+.answer { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.answer label { flex: 0 0 100%; font-weight: 650; }
+input, textarea { font: inherit; border: 1px solid #87958f; border-radius: 5px; padding: 8px; color: inherit; }
+input { width: min(100%, 240px); }
+textarea { width: 100%; min-height: 100px; resize: vertical; }
+.answer p { margin: 6px 0 0; flex: 1 1 100%; }
+[data-state="correct"] { color: #1c6644; }
+[data-state="incorrect"] { color: #962e2e; }
+.feedback { position: sticky; bottom: 0; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--paper); }
+.feedback p { margin: 0; }
+dialog { width: min(98vw, 1160px); max-width: none; max-height: 96dvh; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+dialog::backdrop { background: #152820bb; }
+dialog form { display: flex; justify-content: flex-end; margin-bottom: 5px; }
+dialog > div { max-height: 84dvh; overflow: auto; }
+dialog img { display: block; width: 100%; height: auto; }
+@media (max-width: 550px) {
+  .task-group { padding: 9px; }
+  dialog img { min-width: 620px; }
+}

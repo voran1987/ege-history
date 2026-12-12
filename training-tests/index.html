@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тренировочные тесты · История России</title>
+  <link rel="stylesheet" href="training.css">
+  <script defer src="variants.js"></script>
+  <script defer src="answers.js"></script>
+  <script defer src="training.js"></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="../">← К историческому атласу</a>
+    <h1>Тренировочные тесты</h1>
+    <nav aria-label="Варианты теста">
+      <a href="?variant=951" data-variant="951">Вариант 951</a>
+      <a href="?variant=952" data-variant="952">Вариант 952</a>
+    </nav>
+    <p class="hint">№ 1–12 проверяются автоматически по составленному ключу. Для № 13–22 доступны образцы для самопроверки. Ответы сохраняются в этом браузере.</p>
+    <form id="test">
+      <div id="tasks"></div>
+      <div class="feedback">
+        <button type="submit" class="primary">Проверить № 1–12</button>
+        <p id="summary" role="status"></p>
+      </div>
+    </form>
+  </main>
+  <dialog id="source" aria-label="Увеличенное условие">
+    <form method="dialog"><button autofocus>Закрыть ×</button></form>
+    <div><img id="enlarged" alt=""></div>
+  </dialog>
+</body>
+</html>
