@@ -76,16 +76,18 @@ function renderScheme() {
   const instructions = config.scheme
     ? 'Откройте отмеченный пункт на схеме или тему в списке. '
     : 'Выберите направление или откройте тему из списка.';
-  main.innerHTML = `<h2>${sections.scheme[0]}</h2>
-    <p class="muted">${instructions}${config.schemeNote ? ' ' + config.schemeNote : ''}</p>
+  const hint = `<p class="muted">${instructions}${config.schemeNote ? ' ' + config.schemeNote : ''}</p>`;
+  const decorated = reference && config.scheme;
+  main.innerHTML = `${decorated ? '' : '<h2>' + sections.scheme[0] + '</h2>' + hint}
     <div class="legend"><button data-group="" aria-pressed="${!selectedGroup}" class="${selectedGroup ? '' : 'active'}">Все темы</button>${buttons}</div>
-    ${reference?.originalButton || ''}
     ${scheme}
+    ${decorated ? '<h2 id="period-scheme-topics">Список тем</h2>' + hint : ''}
     <div class="links"><strong id="progress">Изучено ${studied.size} из ${topics.length}</strong></div>
     ${config.scheme ? `<div class="topic-list">${visible.map(topicButton).join('')}</div>` :
       Object.entries(groups).filter(([id]) => !selectedGroup || selectedGroup === id).map(([id, [label]]) =>
         `<section class="chapter"><h3>${label}</h3><div class="topic-list">${visible.filter(topic => topic[1] === id).map(topicButton).join('')}</div></section>`
       ).join('')}`;
+  if (decorated) reference.decorateScheme(main);
 }
 
 function renderChapters() {

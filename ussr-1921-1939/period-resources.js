@@ -154,7 +154,8 @@ const periodResources = {
     }
   ],
   "original": {
-    "title": "Исходная схема",
+    "period": "1921–1939",
+    "redrawn": "assets/scheme-redrawn.webp",
     "image": "assets/drive-originals/scheme.webp"
   }
 };

@@ -22,6 +22,71 @@ dialog.period-reader { position: fixed; inset: 0; margin: 0; width: 100%; height
 }
 .scroll .scheme, .mapscroll .map { isolation: isolate; background: var(--paper, #f6f4ed); }
 .scroll .scheme > img, .mapscroll .map > img { mix-blend-mode: multiply; }
+
+.period-scheme {
+  border: 1px solid #d5cdbf;
+  border-radius: 10px;
+  background: var(--paper, #f6f4ed);
+}
+.period-scheme-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding: 10px clamp(8px, 2vw, 18px);
+  background: #f3eadc;
+  border-bottom: 1px solid #d5cdbf;
+  border-radius: 9px 9px 0 0;
+}
+.period-scheme-toolbar h2 { margin: 0; font-size: clamp(1.05rem, 3vw, 1.35rem); }
+.period-scheme-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.period-scheme > .scroll, .period-scheme > .mapscroll { overflow: visible; border: 0; }
+.period-scheme img { display: block; width: 100%; height: auto; }
+.period-scheme [hidden] { display: none; }
+.period-scheme-redrawn { position: relative; container-type: inline-size; }
+.period-scheme-east-label {
+  position: absolute;
+  left: 5.57%;
+  top: 30.15%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  width: 6.45%;
+  height: 1.42cqw;
+  background: #c5e1f1;
+  color: #0c2236;
+  display: grid;
+  place-items: center;
+  font: 800 1.2cqw/1 Arial, sans-serif;
+}
+.period-scheme-thaw-marker {
+  position: absolute;
+  left: 66.64%;
+  top: 75.75%;
+  transform: translate(-50%, -50%);
+  width: 2.25%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f7eed6;
+  color: #0c2236;
+  display: grid;
+  place-items: center;
+  font: italic 800 1.43cqw/1 Arial, sans-serif;
+}
+.period-scheme-colors { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; }
+.period-scheme-colors span { position: absolute; inset: 0; }
+.period-scheme-years { background: #f3e7d4; }
+.period-scheme-foreign { background: #d7e8f7; }
+.period-scheme-domestic { background: #f8dddf; }
+.period-scheme-economy { background: #e0eedb; }
+.period-scheme-culture { background: #e8def3; }
+.period-scheme-colors ~ .point, .period-scheme-colors ~ span .hot { z-index: 1; }
+.period-scheme .point:focus-visible, .period-scheme .hot:focus-visible {
+  z-index: 2;
+  outline: 2px solid #183b52;
+  outline-offset: 2px;
+}
+#period-scheme-topics { margin-top: 20px; scroll-margin-top: 16px; }
+
 @media print {
   .period-reader[open] .period-reader-content { overflow: visible; }
 }

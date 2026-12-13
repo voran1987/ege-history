@@ -170,7 +170,7 @@ const periodResources = {
     }
   ],
   "original": {
-    "title": "Исходная схема",
+    "period": "1939–1945",
     "image": "assets/drive-originals/scheme.webp"
   }
 };

@@ -94,7 +94,8 @@ const periodResources = {
     }
   ],
   "original": {
-    "title": "Исходная схема",
+    "period": "1945–1953",
+    "redrawn": "assets/scheme-redrawn.webp",
     "image": "assets/drive-originals/scheme.webp"
   }
 };

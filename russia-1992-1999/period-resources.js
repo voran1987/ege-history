@@ -155,7 +155,8 @@ const periodResources = {
     }
   ],
   "original": {
-    "title": "Исходная схема",
+    "period": "1992–2008",
+    "redrawn": "assets/scheme-redrawn.webp",
     "image": "assets/drive-originals/scheme.webp"
   }
 };

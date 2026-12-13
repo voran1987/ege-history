@@ -210,7 +210,8 @@ const periodResources = {
     }
   ],
   "original": {
-    "title": "Исходная схема",
+    "period": "1964–1985",
+    "redrawn": "assets/scheme-redrawn.webp",
     "image": "assets/drive-originals/scheme.webp"
   }
 };
