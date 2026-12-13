@@ -1,11 +1,10 @@
-const task8Pages = [8, 17, 27, 37, 46, 56, 64, 74, 83, 92, 102, 112, 121, 130, 139,
-  148, 158, 167, 176, 186, 196, 205, 214, 223, 233, 243, 252, 262, 271, 280];
+const task8Pages = [12,21,31,41,50,60,68,78,87,96,106,116,125,134,143,152,162,171,180,190,200,209,218,227,237,247,256,266,275,284];
 const task8Answers = [
   'Рокоссовский', 'сорок втором', 'Шпагин', 'Ленинград / Ленинграда', 'сорок пятом',
   'Сталинградская', 'Яковлев', 'сорок первом', 'сорок четвёртом', 'лётчик / военный лётчик',
   'сорок третьем', 'сорок пятом', 'сорок четвёртом', 'сорок третьем', 'сорок четвёртого',
-  'сорок втором', 'август', 'сорок пятом', 'зима', 'сорок четвёртом',
-  'сорок третьем', 'Ватутин', 'Жуков', 'Багратион', 'сорок втором',
+  'сорок третьем', 'август', 'сорок пятом', 'зима', 'сорок четвёртом',
+  'сорок третий', 'Ватутин', 'Жуков', 'Багратион', 'сорок втором',
   'сорок пятом', 'Югославия', 'май', 'апрель', 'сорок третьего'
 ];
 let task8Variant = 1;
@@ -14,7 +13,14 @@ const task8Storage = 'ussr3945-artasov-task8-v1';
 
 function getTask8Progress() {
   try {
-    return JSON.parse(localStorage.getItem(task8Storage)) || {};
+    const progress = JSON.parse(localStorage.getItem(task8Storage)) || {};
+    for (const variant of [16, 21]) {
+      const entry = progress[variant];
+      if (typeof entry?.answer === 'string') {
+        entry.correct = normalizeTask8(entry.answer) === normalizeTask8(task8Answers[variant - 1]);
+      }
+    }
+    return progress;
   } catch {
     return {};
   }
@@ -26,7 +32,7 @@ function normalizeTask8(value) {
 
 function renderExam(root) {
   root.innerHTML = '<div class="ege-nav" role="group" aria-label="Тип задания ЕГЭ">' +
-    ['8', '17'].map(number => '<button data-exam="' + number + '" aria-pressed="' +
+    ['8', '18'].map(number => '<button data-exam="' + number + '" aria-pressed="' +
       (examMode === number) + '" class="' + (examMode === number ? 'active' : '') + '">№ ' +
       number + (number === '8' ? ' · Изображения' : ' · Письменные источники') + '</button>').join('') +
     '</div><div id="examContent"></div>';
@@ -47,10 +53,8 @@ function renderTask8(root) {
   const progress = getTask8Progress();
   const saved = progress[variant];
   const image = 'assets/task8/variant-' + variant + '.webp';
-  const file = page <= 200 ? '1CVuMX4XWvIarls1vVWk4JE_zinray3pk' : '1g4mNBVYwQsIPrWEmogxN0M1zuzprJvcj';
-  const source = 'https://drive.google.com/file/d/' + file + '/view#page=' + (page <= 200 ? page : page - 200);
   root.innerHTML = '<div class="ege-intro"><h2>Задания ЕГЭ</h2>' +
-    '<p>Артасов, 2026 · Задание № 8 · Великая Отечественная война</p>' +
+    '<p>Артасов, 2027 · Задание № 8 · Великая Отечественная война</p>' +
     '<p id="task8Progress" class="muted"></p><div class="ege-nav" role="group" aria-label="Выберите вариант">' +
     task8Pages.map((_, i) => '<button data-task8-variant="' + (i + 1) + '" aria-pressed="' +
       (variant === i + 1) + '" class="' + (variant === i + 1 ? 'active ' : '') +
@@ -66,8 +70,8 @@ function renderTask8(root) {
     '<button type="button" id="task8Reveal" aria-expanded="false">Показать ответ</button></div>' +
     '<p id="task8Result" role="status">' + (saved ? (saved.correct ? 'Верно.' : 'Проверьте ответ.') : '') + '</p>' +
     '<p id="task8Key" class="ege-key" hidden>Ответ: ' + esc(expected) + '</p></form>' +
-    '<p class="muted"><a href="' + source + '" target="_blank" rel="noopener">Страница ' + page +
-    ' полного PDF сборника</a></p></section>';
+    '<details><summary>Источник для преподавателя</summary><p>Артасов, 2027, с. ' + page +
+    '.</p></details></section>';
   function updateProgress() {
     root.querySelector('#task8Progress').textContent = 'Решено верно: ' +
       Object.values(progress).filter(item => item.correct).length + ' из 30.';

@@ -30,12 +30,17 @@ try {
 }
 
 const index = new Map(topics.map(topic => [topic[0], topic]));
+const reference = typeof periodReference === 'undefined' ? null : periodReference;
 const sections = {
   scheme: [config.scheme ? 'Исходная схема' : 'Схема периода', renderScheme],
   chapters: ['Большие темы', renderChapters],
   dates: ['Хронология', () => renderReference('Хронология', ['Дата', 'Событие'], dates)],
   people: ['Персоналии', () => renderReference('Персоналии', ['Имя', 'Роль в событиях'], people)],
-  terms: ['Термины', () => renderReference('Термины', ['Термин', 'Значение'], terms)],
+  terms: ['Словарь', () => renderReference('Словарь', ['Термин', 'Значение'], terms)],
+  ...(reference ? {
+    tables: ['Обобщающие таблицы', () => { main.innerHTML = '<h2>Обобщающие таблицы</h2>' + reference.tables(); }],
+    documents: ['Документы', () => { main.innerHTML = '<h2>Документы</h2>' + reference.documentCards(); }]
+  } : {}),
   maps: ['Карты', () => renderMaterials('Исторические карты', 'maps')],
   gallery: ['Визуальный архив', () => renderMaterials('Визуальный архив', 'gallery')],
   practice: ['Задания ЕГЭ', renderPractice],
@@ -69,11 +74,12 @@ function renderScheme() {
     ? `<div class="scroll"><div class="scheme"><img src="${asset(config.scheme)}" alt="${config.schemeAlt}"><span>${points}</span></div></div>`
     : '';
   const instructions = config.scheme
-    ? 'Откройте отмеченный пункт на схеме или тему в списке. На узком экране схему можно прокручивать вбок.'
+    ? 'Откройте отмеченный пункт на схеме или тему в списке. '
     : 'Выберите направление или откройте тему из списка.';
   main.innerHTML = `<h2>${sections.scheme[0]}</h2>
     <p class="muted">${instructions}${config.schemeNote ? ' ' + config.schemeNote : ''}</p>
     <div class="legend"><button data-group="" aria-pressed="${!selectedGroup}" class="${selectedGroup ? '' : 'active'}">Все темы</button>${buttons}</div>
+    ${reference?.originalButton || ''}
     ${scheme}
     <div class="links"><strong id="progress">Изучено ${studied.size} из ${topics.length}</strong></div>
     ${config.scheme ? `<div class="topic-list">${visible.map(topicButton).join('')}</div>` :
@@ -83,9 +89,22 @@ function renderScheme() {
 }
 
 function renderChapters() {
-  main.innerHTML = '<h2>Большие темы</h2>' + chapters.map(([title, guide, ids]) =>
-    `<section class="chapter"><h3>${title}</h3><p>${guide}</p><div class="topic-list">${ids.map(id => topicButton(index.get(id))).join('')}</div></section>`
-  ).join('');
+  main.innerHTML = '<h2>Большие темы</h2>' + chapters.map(([title, guide, ids], i) => {
+    if (!reference) {
+      return `<section class="chapter"><h3>${title}</h3><p>${guide}</p><div class="topic-list">${ids.map(id => topicButton(index.get(id))).join('')}</div></section>`;
+    }
+    const parts = chapterAnalysis[i];
+    const events = ids.map(id => {
+      const [, , date, name, , , description] = index.get(id);
+      return `<li><strong>${date} · ${name}</strong><p>${description}</p></li>`;
+    }).join('');
+    return `<details class="chapter"${i === 0 ? ' open' : ''}><summary><strong>${title}</strong></summary>
+      <p>${guide}</p><h4>Причины и предпосылки</h4><p>${parts[0]}</p>
+      <h4>Ход событий</h4><ol>${events}</ol>
+      <h4>Последствия</h4><p>${parts[1]}</p>
+      ${reference.tables(ids)}
+      <div class="topic-list">${ids.map(id => topicButton(index.get(id))).join('')}</div></details>`;
+  }).join('');
 }
 
 function renderReference(title, headings, rows) {
@@ -118,6 +137,7 @@ function openTopic(id) {
   $('detail').innerHTML = `<p class="muted">Пункт ${id} · ${groups[group][0]}</p><h2>${title}</h2>
     <p><strong>${date}</strong></p><p>${description}</p><p>${takeaway}</p>
     ${images.map(image => materialFigure(image)).join('')}
+    ${reference ? reference.tables([id]) + reference.documentCards([id]) : ''}
     <div class="actions">${questions.some(question => question.topics.includes(id)) ? `<button data-practice="${id}">Задания по теме</button>` : ''}<button data-study aria-pressed="${studied.has(id)}">${studied.has(id) ? '✓ Изучено' : 'Отметить как изученное'}</button>
     <button data-topic="${previous?.[0] ?? ''}" ${previous ? '' : 'disabled'}>← Предыдущая тема</button>
     <button data-topic="${next?.[0] ?? ''}" ${next ? '' : 'disabled'}>Следующая тема →</button></div>`;
@@ -137,14 +157,20 @@ function optionList(items, lettered = false) {
 }
 
 function renderPractice(topicId = null) {
-  const title = '<h2>Задания из сборника Артасова, 2026</h2>';
+  const title = '<h2>Задания ЕГЭ по истории</h2><p>Формат ЕГЭ 2027 года</p>';
   if (!questions.length) {
     main.innerHTML = title + '<p>Подбор заданий для этого периода отложен.</p>';
     return;
   }
+  let previousSource = null;
   const taskList = questions.map((question, i) => {
     if (topicId && !question.topics.includes(topicId)) return '';
     const n = i + 1;
+    const showSource = question.source && (!question.sourceGroup || previousSource !== question.sourceGroup);
+    previousSource = question.sourceGroup;
+    const source = question.atlas
+      ? 'Тематическое задание атласа в формате ЕГЭ 2027.'
+      : `Артасов, 2027. Вариант ${question.variant}, № ${question.number}${question.page ? `, с. ${question.page}` : ''}${question.keyPage ? `, ответы: с. ${question.keyPage}` : ''}.`;
     const field = question.long
       ? `<textarea id="answer-${n}" rows="4"></textarea>`
       : `<input id="answer-${n}" type="text" autocomplete="off" ${question.options ? 'inputmode="numeric"' : ''}>`;
@@ -154,14 +180,14 @@ function renderPractice(topicId = null) {
     const options = question.left
       ? `<div class="matching"><div><h3>Первый столбец</h3>${optionList(question.left, true)}</div><div><h3>Второй столбец</h3>${optionList(question.options)}</div></div>`
       : question.options ? optionList(question.options) : '';
-    return `<article class="question"><h3>Вариант ${question.variant}, № ${question.number} · ${question.type}</h3>
+    return `<article class="question"><h3>${question.variant ? `Вариант ${question.variant}, ` : ''}№ ${question.number} · ${question.type}</h3>
+      ${showSource ? `<blockquote>${question.source.split('\n\n').map(paragraph => `<p>${paragraph}</p>`).join('')}</blockquote>` : ''}
       <p>${question.prompt}</p>${table}${options}
-      ${question.sourceRequired ? `<p>Для выполнения откройте текст задания в сборнике на печатной странице ${question.page}.</p>` : ''}
-      <details class="task-source"><summary>Источник для преподавателя</summary><p>Артасов, 2026. Печатная страница ${question.page}${question.keyPage ? `, ответы и критерии: с. ${question.keyPage}` : ''}.</p></details>
+      <details class="task-source"><summary>Источник для преподавателя</summary><p>${source}</p></details>
       ${question.material ? materialFigure(materials.find(m => m[2] === question.material), true) : ''}
       <form data-question="${i}"><label for="answer-${n}">Ответ</label>${field}
       <div class="actions">${question.long ? '' : '<button type="submit" class="primary">Проверить ответ</button>'}
-        <button type="button" data-reveal>Правильный ответ</button><button type="reset">Очистить</button></div>
+        <button type="button" data-reveal>${question.long ? 'Правильный ответ и критерии' : 'Правильный ответ'}</button><button type="reset">Очистить</button></div>
       <div class="result" aria-live="polite"></div></form></article>`;
   }).join('');
   const choices = topics.map(([id, , , name]) =>
@@ -195,9 +221,10 @@ function showAnswer(form, check = false) {
         ? [...candidate].sort().join('') === expected
         : candidate === expected;
     });
-    status = correct ? 'Верно' : 'Неверно. Правильный ответ';
+    result.textContent = correct ? 'Верно.' : 'Проверьте ответ.';
+    return;
   }
-  result.textContent = `${status}. ${question.answer} ${question.explain}`;
+  result.textContent = `${status}. ${question.answer}${question.explain ? ` ${question.explain}` : ''}`;
 }
 
 $('nav').innerHTML = Object.entries(sections).map(([id, [label]]) =>

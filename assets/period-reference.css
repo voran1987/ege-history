@@ -1,0 +1,27 @@
+.scroll:has(.scheme), .mapscroll:has(.map) { overflow: visible; background: var(--paper, #f6f4ed); }
+.scroll .scheme, .mapscroll .map { min-width: 0; width: 100%; }
+.scroll .scheme img, .mapscroll .map img { height: auto; }
+.period-reference { margin: 20px 0; }
+.period-thumbnails { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 12px; }
+.period-figure { margin: 0; min-width: 0; }
+.period-figure button { display: grid; gap: 8px; width: 100%; height: 100%; align-content: start; text-align: left; }
+.period-figure img { width: 100%; height: 110px; object-fit: contain; background: var(--paper, #f6f4ed); }
+.period-document { border: 1px solid var(--line, #d5d2c8); border-radius: 8px; padding: 14px; margin: 10px 0; }
+.period-document h4, .period-document p { margin: 0 0 8px; }
+dialog.period-reader { position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; border: 0; border-radius: 0; background: var(--paper, #f6f4ed); }
+.period-reader[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.period-reader header { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; max-width: none; padding: 10px 18px; margin: 0; }
+.period-reader h2 { margin: 0; font-size: clamp(16px, 3vw, 23px); }
+.period-reader form { margin: 0; flex: none; }
+.period-reader-content { overflow: auto; padding: 12px; }
+.period-reader-content figure { display: grid; min-height: 100%; gap: 8px; justify-items: center; align-content: start; }
+.period-reader-content img { display: block; max-width: 100%; max-height: 78dvh; object-fit: contain; }
+.period-document-text { max-width: 76ch; margin: auto; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font: 1.12rem/1.65 Georgia, serif; }
+@media (max-width: 620px) {
+  .scroll .scheme .hot, .scroll .scheme .point, .mapscroll .map .point { width: clamp(12px, 3.4vw, 21px); min-width: 0; height: clamp(12px, 3.4vw, 21px); font-size: clamp(8px, 2.1vw, 11px); border-width: 1px; }
+}
+.scroll .scheme, .mapscroll .map { isolation: isolate; background: var(--paper, #f6f4ed); }
+.scroll .scheme > img, .mapscroll .map > img { mix-blend-mode: multiply; }
+@media print {
+  .period-reader[open] .period-reader-content { overflow: visible; }
+}
